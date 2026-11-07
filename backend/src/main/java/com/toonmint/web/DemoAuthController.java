@@ -10,6 +10,8 @@ import com.toonmint.web.error.ApiException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -36,11 +38,14 @@ public class DemoAuthController {
     private final AppProperties properties;
     private final UserRepository userRepository;
     private final AuthService authService;
+    private final Environment environment;
 
-    public DemoAuthController(AppProperties properties, UserRepository userRepository, AuthService authService) {
+    public DemoAuthController(AppProperties properties, UserRepository userRepository, AuthService authService,
+                              Environment environment) {
         this.properties = properties;
         this.userRepository = userRepository;
         this.authService = authService;
+        this.environment = environment;
     }
 
     /**
@@ -85,7 +90,7 @@ public class DemoAuthController {
      * identic cu cel pentru o rută inexistentă, ca să nu dea indicii despre feature.
      */
     private void requireEnabled() {
-        if (!properties.demo().enabled()) {
+        if (!properties.demo().enabled() || environment.acceptsProfiles(Profiles.of("prod"))) {
             throw new ApiException(HttpStatus.NOT_FOUND, "DEMO_DISABLED", "Login demo este dezactivat.");
         }
     }

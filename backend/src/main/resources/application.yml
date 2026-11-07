@@ -7,13 +7,9 @@ server:
 spring:
   application:
     name: toonmint
-  config:
-    # Încarcă .env din rădăcina repo-ului sau din backend/ (fișierul nu se comite).
-    import:
-      - optional:file:./.env[.properties]
-      - optional:file:../.env[.properties]
   profiles:
-    default: dev
+    # Sigur în mod implicit: dezvoltarea locală se activează explicit cu profilul dev.
+    default: prod
   servlet:
     multipart:
       max-file-size: 10MB

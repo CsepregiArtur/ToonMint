@@ -129,7 +129,16 @@ public class AccountService {
      */
     @Transactional
     public void deleteAccount(AuthenticatedUser currentUser) {
-        User user = requireUser(currentUser.id());
+        deleteAccount(currentUser.id());
+    }
+
+    /**
+     * Ștergerea (anonimizarea) după id, folosită și de curățarea conturilor demo.
+     * Operația este idempotentă.
+     */
+    @Transactional
+    public void deleteAccount(Long userId) {
+        User user = requireUser(userId);
         if (user.isDeleted()) {
             return;
         }

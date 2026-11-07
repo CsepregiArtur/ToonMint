@@ -17,6 +17,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.lang.NonNull;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -80,7 +81,7 @@ public class JobController {
      */
     @GetMapping("/{id}")
     @Operation(summary = "Job status and metadata")
-    public JobResponse get(@PathVariable Long id) {
+    public JobResponse get(@PathVariable @NonNull Long id) {
         return jobService.getJob(id, currentUser.require());
     }
 
@@ -103,7 +104,7 @@ public class JobController {
      */
     @PutMapping("/{id}/status")
     @Operation(summary = "Change job status (operator only)")
-    public JobResponse updateStatus(@PathVariable Long id, @Valid @RequestBody StatusUpdateRequest request) {
+    public JobResponse updateStatus(@PathVariable @NonNull Long id, @Valid @RequestBody StatusUpdateRequest request) {
         return jobService.updateStatus(id, request.status(), currentUser.require());
     }
 
@@ -113,7 +114,7 @@ public class JobController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Remove a job (metadata and cached image)")
-    public void delete(@PathVariable Long id) {
+    public void delete(@PathVariable @NonNull Long id) {
         jobService.deleteJob(id, currentUser.require());
     }
 
@@ -123,7 +124,7 @@ public class JobController {
     @PostMapping("/{id}/retry")
     @ResponseStatus(HttpStatus.ACCEPTED)
     @Operation(summary = "Retry a FAILED job (consumes one credit)")
-    public JobResponse retry(@PathVariable Long id) {
+    public JobResponse retry(@PathVariable @NonNull Long id) {
         return jobService.retry(id, currentUser.require());
     }
 
@@ -132,7 +133,7 @@ public class JobController {
      */
     @GetMapping("/{id}/download")
     @Operation(summary = "Download the generated image while it is still cached")
-    public ResponseEntity<byte[]> download(@PathVariable Long id) {
+    public ResponseEntity<byte[]> download(@PathVariable @NonNull Long id) {
         JobService.DownloadPayload payload = jobService.download(id, currentUser.require());
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.parseMediaType(payload.mimeType()));

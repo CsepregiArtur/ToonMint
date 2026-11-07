@@ -22,6 +22,9 @@ workflow-uri).
 Server: `192.168.1.99` (`App-Hosting`), acces prin cheie SSH, user `root`.
 Aplicația rulează **doar pe loopback**; traficul public intră prin **Cloudflare Tunnel**
 (`cloudflared` → `127.0.0.1:8088` → nginx → SPA + proxy `/api/` → Spring Boot `:8080`).
+`runtime/run.sh` activează profilul `prod` implicit pentru ambele variante (native/JVM).
+Doar un `SPRING_PROFILES_ACTIVE` setat explicit în environment îl poate suprascrie.
+Profilul `prod` nu citește `.env` din checkout.
 
 | Componentă | Locație pe server |
 |---|---|

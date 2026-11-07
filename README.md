@@ -29,13 +29,14 @@ credite suplimentare.
 
 ## Pornire rapidă (fără servicii externe)
 
-Profilul implicit `dev` folosește H2 pe disc, provider AI `stub`, rate limiting în memorie
-și email dezactivat — nu ai nevoie de PostgreSQL, Redis sau chei API.
+Profilul `dev` folosește H2 pe disc, provider AI `stub`, rate limiting în memorie
+și email dezactivat — nu ai nevoie de PostgreSQL, Redis sau chei API. Profilul `dev`
+trebuie activat explicit; fără profil aplicația pornește cu setările `prod`.
 
 ```bash
 # backend
 cd backend
-mvn spring-boot:run
+mvn spring-boot:run -Dspring-boot.run.profiles=dev
 # → http://localhost:8080/swagger-ui.html
 
 # frontend (alt terminal)
@@ -48,7 +49,7 @@ npm run dev
 Cont de operator local (opțional):
 
 ```bash
-ADMIN_EMAIL=admin@toonmint.local ADMIN_PASSWORD=parola-ta-mvn spring-boot:run
+ADMIN_EMAIL=admin@toonmint.local ADMIN_PASSWORD=parola-ta mvn spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
 ## Pornire cu PostgreSQL (profil `prod`)
@@ -89,16 +90,24 @@ sudo apt install redis-server                        # Debian/Ubuntu
 ### Pornire
 
 ```bash
-cp .env.example .env          # completează secretele (este citit automat)
+cp .env.example .env          # doar pentru dezvoltare locală
+cd backend
+mvn spring-boot:run -Dspring-boot.run.profiles=dev
+```
+
+Profilul `prod` nu încarcă `.env`; configurează variabilele prin environment-ul
+serviciului sau un manager de secrete. Launcher-ul din `runtime/run.sh` folosește
+`prod` implicit. Pentru o rulare manuală, exportă înainte variabilele necesare,
+apoi pornește explicit profilul:
+
+```bash
 cd backend
 mvn spring-boot:run -Dspring-boot.run.profiles=prod
 ```
 
-Fișierul `.env` din rădăcina repo-ului (sau din `backend/`) este încărcat automat de
-Spring Boot, deci nu trebuie să exporți variabilele manual.
-
 Profilul `prod` cere obligatoriu `JWT_SECRET` și folosește PostgreSQL, Gemini și Gmail
-SMTP. **Redis este opțional** pentru o singură instanță — fără el, setează în `.env`:
+SMTP. **Redis este opțional** pentru o singură instanță — fără el, setează în
+environment-ul serviciului (nu în `.env`):
 
 ```bash
 RATE_LIMIT_BACKEND=memory
@@ -145,7 +154,7 @@ Providerul de imagini se alege automat:
 
 ```bash
 echo 'GEMINI_API_KEY=cheia-ta' >> .env     # .env nu se comite
-cd backend && mvn spring-boot:run
+cd backend && mvn spring-boot:run -Dspring-boot.run.profiles=dev
 # log: "Using Gemini image provider with model gemini-3.1-flash-image"
 ```
 

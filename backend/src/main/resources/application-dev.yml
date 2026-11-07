@@ -1,5 +1,10 @@
 # Local development defaults: no external services required.
 spring:
+  config:
+    # .env este doar pentru dezvoltare locală; producția citește exclusiv environment-ul serviciului.
+    import:
+      - optional:file:./.env[.properties]
+      - optional:file:../.env[.properties]
   datasource:
     url: jdbc:h2:file:./data/toonmint;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;AUTO_SERVER=TRUE
     username: sa

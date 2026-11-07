@@ -6,6 +6,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 
 /**
  * Alege providerul de imagini în funcție de configurație.
@@ -23,7 +25,8 @@ public class AiProviderConfig {
     private static final Logger log = LoggerFactory.getLogger(AiProviderConfig.class);
 
     @Bean
-    public ImageGenerationProvider imageGenerationProvider(AppProperties properties, ObjectMapper objectMapper) {
+    public ImageGenerationProvider imageGenerationProvider(AppProperties properties, ObjectMapper objectMapper,
+                                                           Environment environment) {
         AppProperties.Ai ai = properties.ai();
         boolean hasKey = ai.apiKey() != null && !ai.apiKey().isBlank();
         String configured = ai.provider() == null ? "auto" : ai.provider().trim().toLowerCase();
@@ -48,6 +51,11 @@ public class AiProviderConfig {
                 yield hasKey;
             }
         };
+
+        if (!useGemini && environment.acceptsProfiles(Profiles.of("prod"))) {
+            throw new IllegalStateException(
+                    "Profilul prod cere providerul Gemini; configurează AI_PROVIDER=gemini și GEMINI_API_KEY.");
+        }
 
         return useGemini
                 ? new GeminiImageProvider(properties, objectMapper)

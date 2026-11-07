@@ -18,6 +18,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -139,7 +140,7 @@ public class JobService {
      * Returnează un job dacă solicitantul este proprietarul sau operator.
      */
     @Transactional(readOnly = true)
-    public JobResponse getJob(Long jobId, AuthenticatedUser currentUser) {
+    public JobResponse getJob(@NonNull Long jobId, AuthenticatedUser currentUser) {
         Job job = requireVisibleJob(jobId, currentUser);
         return jobMapper.toResponse(job);
     }
@@ -193,7 +194,7 @@ public class JobService {
      * Permite operatorului să marcheze jobul COMPLETED, FAILED (cu ramburs) sau REMOVED.
      */
     @Transactional
-    public JobResponse updateStatus(Long jobId, JobStatus status, AuthenticatedUser currentUser) {
+    public JobResponse updateStatus(@NonNull Long jobId, JobStatus status, AuthenticatedUser currentUser) {
         if (!currentUser.isAdmin()) {
             throw ApiException.forbidden("Only operators can change job status");
         }
@@ -219,7 +220,7 @@ public class JobService {
      * Șterge logic jobul și elimină imaginea temporară.
      */
     @Transactional
-    public void deleteJob(Long jobId, AuthenticatedUser currentUser) {
+    public void deleteJob(@NonNull Long jobId, AuthenticatedUser currentUser) {
         Job job = requireVisibleJob(jobId, currentUser);
         job.markRemoved();
         tempImageStore.evict(jobId);
@@ -229,7 +230,7 @@ public class JobService {
      * Reia un job eșuat, consumând un credit nou, dacă sursa mai există în cache.
      */
     @Transactional
-    public JobResponse retry(Long jobId, AuthenticatedUser currentUser) {
+    public JobResponse retry(@NonNull Long jobId, AuthenticatedUser currentUser) {
         rateLimitService.check(currentUser.id());
         Job job = requireVisibleJob(jobId, currentUser);
         if (job.getStatus() != JobStatus.FAILED) {
@@ -254,7 +255,7 @@ public class JobService {
      * Returnează imaginea generată cât timp mai există în cache.
      */
     @Transactional(readOnly = true)
-    public DownloadPayload download(Long jobId, AuthenticatedUser currentUser) {
+    public DownloadPayload download(@NonNull Long jobId, AuthenticatedUser currentUser) {
         return downloadPayload(requireVisibleJob(jobId, currentUser));
     }
 
@@ -279,6 +280,10 @@ public class JobService {
      * Agregă statisticile pe stiluri în intervalul cerut (doar operator).
      */
     @Transactional(readOnly = true)
+    // Record-ul StyleStats nu e adnotat, deci referințele de metodă nu pot
+    // satisface descriptorul @NonNull cerut de ToLongFunction. Componentele
+    // folosite aici sunt primitive, deci nu există un risc real de null.
+    @SuppressWarnings("null")
     public JobStatsResponse stats(Instant from, Instant to, AuthenticatedUser currentUser) {
         if (!currentUser.isAdmin()) {
             throw ApiException.forbidden("Only operators can read global statistics");
@@ -312,7 +317,7 @@ public class JobService {
     /**
      * Încarcă jobul și verifică dreptul de acces.
      */
-    private Job requireVisibleJob(Long jobId, AuthenticatedUser currentUser) {
+    private Job requireVisibleJob(@NonNull Long jobId, AuthenticatedUser currentUser) {
         Job job = jobRepository.findById(jobId)
                 .orElseThrow(() -> ApiException.notFound("Job " + jobId + " not found"));
         if (!job.getUser().getId().equals(currentUser.id()) && !currentUser.isAdmin()) {

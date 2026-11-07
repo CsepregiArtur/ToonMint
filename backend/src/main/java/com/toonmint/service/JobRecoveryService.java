@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
+import org.springframework.lang.NonNull;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -71,7 +72,7 @@ public class JobRecoveryService {
                               CreditService creditService,
                               ApplicationEventPublisher events,
                               AppProperties properties,
-                              PlatformTransactionManager transactionManager) {
+                              @NonNull PlatformTransactionManager transactionManager) {
         this.jobRepository = jobRepository;
         this.tempImageStore = tempImageStore;
         this.creditService = creditService;

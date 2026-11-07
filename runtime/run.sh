@@ -11,6 +11,11 @@ JAR="$APP_DIR/app.jar"
 # Accesul public se face prin Cloudflare Tunnel. Se poate suprascrie cu
 # TOONMINT_BIND=0.0.0.0 dacă apare vreodată nevoia.
 BIND="${TOONMINT_BIND:-127.0.0.1}"
+# Acest launcher este folosit de serviciul de producție. Păstrează profilul prod
+# implicit chiar dacă nu a fost adăugat în EnvironmentFile; îl poți suprascrie
+# explicit pentru un mediu de staging/dezvoltare.
+SPRING_PROFILES_ACTIVE="${SPRING_PROFILES_ACTIVE:-prod}"
+export SPRING_PROFILES_ACTIVE
 
 # AWT/Java2D: binarul nativ încarcă la runtime `libawt`/`libfontmanager`
 # (`JNI_OnLoad`), iar acele biblioteci vin din JDK-ul instalat, nu din binar.
@@ -37,9 +42,9 @@ fi
 
 if [[ -x "$NATIVE" ]]; then
     echo "[run] runtime=native binary=$NATIVE bind=$BIND"
-    exec "$NATIVE" "--server.address=$BIND"
+    exec "$NATIVE" "--spring.profiles.active=$SPRING_PROFILES_ACTIVE" "--server.address=$BIND"
 fi
 
 echo "[run] runtime=jvm jar=$JAR bind=$BIND"
 # Opțiunile JVM vin din JAVA_TOOL_OPTIONS (EnvironmentFile/drop-in).
-exec /usr/bin/java -jar "$JAR" "--server.address=$BIND"
+exec /usr/bin/java -jar "$JAR" "--spring.profiles.active=$SPRING_PROFILES_ACTIVE" "--server.address=$BIND"

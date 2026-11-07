@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/toonmint}
-    username: ${DB_USERNAME:toonmint}
-    password: ${DB_PASSWORD:toonmint}
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
     hikari:
       maximum-pool-size: 10
@@ -24,6 +24,13 @@ spring:
       mail.smtp.connectiontimeout: 5000
       mail.smtp.timeout: 5000
       mail.smtp.writetimeout: 5000
+
+springdoc:
+  # Documentația API este utilă local, dar nu trebuie publicată implicit în prod.
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
 
 app:
   jwt:

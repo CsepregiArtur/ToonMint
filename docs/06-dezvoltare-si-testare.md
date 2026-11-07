@@ -16,7 +16,7 @@
 # backend
 cd backend
 mvn -q -DskipTests compile          # compilare rapidă
-mvn spring-boot:run                 # profil dev (H2, AI stub, email simulat)
+mvn spring-boot:run -Dspring-boot.run.profiles=dev # H2, AI stub, email simulat
 mvn test                            # suita de teste
 mvn spring-boot:run -Dspring-boot.run.profiles=prod
 
@@ -72,7 +72,7 @@ de `java -jar`:
 
 ```bash
 cd backend
-mvn -Pnative native:compile -DskipTests    # → target/toonmint-backend
+SPRING_PROFILES_ACTIVE=dev mvn -Pnative native:compile -DskipTests # → target/toonmint-backend
 ```
 
 Build-ul are nevoie de GraalVM (NU de un JDK obișnuit) și de ~8 GB RAM, 10–20 de
@@ -280,7 +280,7 @@ comparația cu producția sunt în [12 – Verificare de lansare](12-verificare-
 
 ```bash
 # terminal 1
-cd backend && mvn spring-boot:run
+cd backend && mvn spring-boot:run -Dspring-boot.run.profiles=dev
 # terminal 2
 cd frontend && npm run dev
 

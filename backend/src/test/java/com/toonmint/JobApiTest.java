@@ -19,6 +19,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+/**
+ * MockMvc, Hamcrest și Jackson nu au adnotări de nullness, așa că valorile
+ * produse de ele și trimise către parametrii {@code @NonNull} ai MockMvc
+ * declanșează avertismente de "null type safety" fără un risc real.
+ */
+@SuppressWarnings("null")
 class JobApiTest extends ApiTestSupport {
 
     @Test

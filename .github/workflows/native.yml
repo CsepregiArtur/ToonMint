@@ -36,6 +36,10 @@ jobs:
 
       - name: Compile native image
         working-directory: backend
+        env:
+          # Build-ul și smoke testul rulează cu setări izolate de dezvoltare;
+          # runtime/run.sh activează prod când binarul este instalat pe server.
+          SPRING_PROFILES_ACTIVE: dev
         run: mvn -B -Pnative native:compile -DskipTests
 
       - name: Smoke test
@@ -46,7 +50,7 @@ jobs:
 
           rm -rf data
           START=$(date +%s%3N)
-          ./target/toonmint-backend > native.log 2>&1 &
+          ./target/toonmint-backend --spring.profiles.active=dev > native.log 2>&1 &
           PID=$!
           trap 'kill $PID 2>/dev/null || true' EXIT
 
