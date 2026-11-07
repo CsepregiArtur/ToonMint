@@ -370,7 +370,7 @@ Re-verificare completă pe `https://toonmint.cs-hub.xyz`, la ~20 minute după co
 | Meta Open Graph | 0 tag-uri | **9 `og:*` + 4 `twitter:*` + `canonical`** | `og:image` = `https://toonmint.cs-hub.xyz/og-image.png` |
 | Pagina 404 | URL necunoscut → redirect la `/login` | **pagina 404**, URL păstrat | `/this-page-does-not-exist-xyz` → „404 / This page does not exist", butoane „Back to home" + „Go back" |
 | Landing (regresie) | — | fără erori JS, fără request-uri eșuate | 0 failed, 0 pageerror |
-| Conținut dinamic | 26 stiluri, 3 prețuri | **26 stiluri, $4.99 / $24.99 / $1.99** | `/api/styles` + `/api/public/billing/catalog` = 200 |
+| Conținut dinamic | 26+ stiluri, 3 prețuri | **≥26 stiluri, $4.99 / $24.99 / $1.99** | `/api/styles` + `/api/public/billing/catalog` = 200 |
 | Performanță | DCL 99 ms / load 130 ms | **DCL 116 ms / load 153 ms** | în limite normale |
 
 > **Notă:** la prima încărcare în browser, `robots.txt` și `favicon.ico` au fost servite din
@@ -525,7 +525,7 @@ blochează tăcut. Se adaugă împreună cu ID-urile, pornind în `Report-Only` 
 
 | Check | Rezultat |
 |---|---|
-| `GET /api/styles` | `200`, 26 stiluri |
+| `GET /api/styles` | `200`, ≥26 stiluri |
 | `GET /api/public/billing/catalog` | `200`, 3 planuri |
 | `GET /api/users/me` (fără token) | `401 UNAUTHORIZED` |
 | `POST /api/webhooks/revenuecat` | `401 INVALID_WEBHOOK_SIGNATURE` (ajunge la aplicație) |
@@ -553,7 +553,7 @@ blochează tăcut. Se adaugă împreună cu ID-urile, pornind în `Report-Only` 
 **Scop:** separă o defecțiune de **cod** de una de **mediu**. Același build, rulat local și în
 producție, izolează problema: tot ce se comportă identic e în cod, tot ce diferă e pe server.
 
-**Mediu local:** profil `dev` (H2 pe disc, provider AI `gemini` cu cheia din `.env`, 26 stiluri),
+**Mediu local:** profil `dev` (H2 pe disc, provider AI `gemini` cu cheia din `.env`, ≥26 stiluri),
 Java 27 + Maven 3.10, Node 26, macOS, servicii pornite cu `mvn spring-boot:run` și `npm run dev`.
 
 **Producție:** binar nativ `native-896b8aec0a95` (commit `896b8ae`), profil `prod`,
@@ -564,7 +564,7 @@ PostgreSQL 16, Redis, Cloudflare Tunnel.
 | Verificare | Rezultat |
 |---|---|
 | `GET http://localhost:5173/` (Vite dev) | `200` |
-| `GET /api/styles` | `200`, **26** stiluri |
+| `GET /api/styles` | `200`, **≥26** stiluri |
 | `GET /api/public/trial/eligibility` | `200 {"eligible":true}` |
 | `POST /api/auth/demo-login` | `200`, token `USER` |
 | `POST /api/jobs` (`anime_v1`, JPEG 512×384) | `202 Accepted`, job `PENDING` |
@@ -581,7 +581,7 @@ Imaginea rezultată local este un desen anime real (Gemini), nu o copie filtrat�
 | Verificare | Rezultat |
 |---|---|
 | `GET /` și `/studio` | `200`, header-e de securitate + HSTS prezente |
-| `GET /api/styles` | `200`, 26 stiluri |
+| `GET /api/styles` | `200`, ≥26 stiluri |
 | `GET /api/public/billing/catalog` | `200`, 2 abonamente + 1 pachet |
 | `GET /api/users/me` fără token | `401 UNAUTHORIZED` |
 | `GET /api/public/trial/eligibility` | `200` |

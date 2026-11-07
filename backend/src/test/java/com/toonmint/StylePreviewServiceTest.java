@@ -109,7 +109,7 @@ class StylePreviewServiceTest {
                 new AppProperties.Cors(List.of("http://localhost:5173")),
                 new AppProperties.Jobs(1, 1, 10_485_760, 1024,
                         false, Duration.ofMinutes(10),
-                        "/demo/styles", outputDir.toString(), source.toString(), 0L, 64, 64, styles),
+                        "/demo/styles", outputDir.toString(), source.toString(), 0L, 64, 64, false, styles),
                 new AppProperties.RateLimit(false, "memory", 10),
                 new AppProperties.TempStore("memory", Duration.ofMinutes(10), 100),
                 new AppProperties.Ai("stub", "", "model", "https://example.test", 1,

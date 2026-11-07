@@ -265,69 +265,89 @@ Exemplu `PUT /api/users/1`:
 
 ### `GET /api/styles`
 
-Returnează toate stilurile disponibile (26 în configurația livrată), sortate în ordinea
-din `application.yml`. Fiecare intrare are `id`, `label` și `previewUrl` — imaginea de
-exemplu a rezultatului în acel stil (servită de frontend, prefix configurabil prin
+Returnează toate stilurile disponibile, în ordinea din `application.yml`. Fiecare
+intrare are `id`, `label` și `previewUrl` — imaginea de exemplu a rezultatului în acel
+stil (servită de frontend, prefix configurabil prin
 `app.jobs.style-preview-base-url`):
 
 ```json
 [
   { "id": "anime_v1", "label": "Anime", "previewUrl": "/demo/styles/anime_v1.jpg" },
   { "id": "manga_bw", "label": "Manga (B&W)", "previewUrl": "/demo/styles/manga_bw.jpg" },
-  { "id": "chibi", "label": "Chibi", "previewUrl": "/demo/styles/chibi.jpg" },
-  { "id": "webtoon", "label": "Webtoon", "previewUrl": "/demo/styles/webtoon.jpg" },
-  { "id": "cartoon_v2", "label": "Cartoon", "previewUrl": "/demo/styles/cartoon_v2.jpg" },
-  { "id": "retro_90s", "label": "90s cartoon", "previewUrl": "/demo/styles/retro_90s.jpg" },
   { "id": "comic_v4", "label": "Comic book", "previewUrl": "/demo/styles/comic_v4.jpg" },
-  { "id": "caricature", "label": "Caricature", "previewUrl": "/demo/styles/caricature.jpg" },
-  { "id": "storybook", "label": "Storybook", "previewUrl": "/demo/styles/storybook.jpg" },
-  { "id": "pixel_v3", "label": "Pixel art", "previewUrl": "/demo/styles/pixel_v3.jpg" },
-  { "id": "vector_flat", "label": "Flat vector", "previewUrl": "/demo/styles/vector_flat.jpg" },
-  { "id": "pop_art", "label": "Pop art", "previewUrl": "/demo/styles/pop_art.jpg" },
-  { "id": "low_poly", "label": "Low poly", "previewUrl": "/demo/styles/low_poly.jpg" },
-  { "id": "isometric", "label": "Isometric 3D", "previewUrl": "/demo/styles/isometric.jpg" },
-  { "id": "claymation", "label": "Claymation", "previewUrl": "/demo/styles/claymation.jpg" },
-  { "id": "lego", "label": "Brick figure", "previewUrl": "/demo/styles/lego.jpg" },
-  { "id": "watercolor", "label": "Watercolor", "previewUrl": "/demo/styles/watercolor.jpg" },
-  { "id": "oil_painting", "label": "Oil painting", "previewUrl": "/demo/styles/oil_painting.jpg" },
-  { "id": "pencil_sketch", "label": "Pencil sketch", "previewUrl": "/demo/styles/pencil_sketch.jpg" },
-  { "id": "ink_lineart", "label": "Ink line art", "previewUrl": "/demo/styles/ink_lineart.jpg" },
-  { "id": "paper_cut", "label": "Paper cutout", "previewUrl": "/demo/styles/paper_cut.jpg" },
-  { "id": "graffiti", "label": "Graffiti", "previewUrl": "/demo/styles/graffiti.jpg" },
-  { "id": "cyberpunk", "label": "Cyberpunk", "previewUrl": "/demo/styles/cyberpunk.jpg" },
-  { "id": "vaporwave", "label": "Vaporwave", "previewUrl": "/demo/styles/vaporwave.jpg" },
-  { "id": "fantasy", "label": "Fantasy illustration", "previewUrl": "/demo/styles/fantasy.jpg" },
-  { "id": "renaissance", "label": "Renaissance portrait", "previewUrl": "/demo/styles/renaissance.jpg" }
+  { "id": "google_2-stylized-illustrations-stickers", "label": "Stylized illustrations & stickers",
+    "previewUrl": "/demo/styles/google_2-stylized-illustrations-stickers.jpg" }
 ]
 ```
 
+Catalogul livrat are **26 de stiluri scrise de mână** plus **stilurile `google_*`**,
+generate din exemplele oficiale de prompturi Google AI Studio (astăzi 6). Numărul total
+crește singur când Google publică un exemplu nou — vezi
+[§4.1 Sincronizarea exemplelor Google](#41-sincronizarea-exemplelor-google).
+
 Stilurile, prompturile și prefixul imaginilor de exemplu sunt definite în `application.yml`
-→ `app.jobs.styles` / `app.jobs.style-preview-base-url`.
-
-#### Structura unui prompt de stil
-
-Fiecare prompt urmează aceeași schemă, ca rezultatele să fie previzibile între stiluri:
-
-1. **subiect + mediu** — „Create a <stil> image from the uploaded subject.”;
-2. **tehnica de linie și umbră** — tip de contur, hașură, cel shading, screentone;
-3. **paletă și lumină** — culori, contrast, direcția luminii;
-4. **anatomie și expresie** — proporții, trăsături, grad de exagerare;
-5. **mediul** — cum se transformă fundalul și obiectele;
-6. **compoziție și ton** — energie, cadru, plus „fully stylized, non-realistic world”.
-
-Fotografia încărcată este trimisă modelului ca imagine de referință (`inlineData`), deci
-promptul descrie doar transformarea, nu conținutul pozei. Exemplu (stilul `anime_v1`):
-
-```text
-Create a trending anime art style image from the uploaded subject. Use confident
-line-work with slight variation and minimal cel shading using flat shadow shapes.
-Use bright, saturated colors and clean graphic lighting. ... Composition and tone
-should be energetic, lively, and comedic in a fully stylized, non-realistic world.
-``` Dacă prefixul este gol,
+→ `app.jobs.styles` / `app.jobs.style-preview-base-url`. Dacă prefixul este gol,
 `previewUrl` este `null` și UI-ul afișează doar eticheta.
 `style_id` trimis la creare trebuie să fie unul dintre id-urile acestei liste; altfel
 răspunsul este `400 BAD_REQUEST`. Adăugarea unui stil nou nu necesită modificări de cod —
 doar o intrare nouă în configurație (id, `label`, `prompt`).
+
+#### Structura unui prompt de stil
+
+Fiecare prompt urmează aceeași schemă (modelul din
+[prompt guide-ul Google](https://aistudio.google.com/docs/image-generation#prompt-guide)),
+ca rezultatele să fie previzibile între stiluri:
+
+1. **subiect + mediu** — „Create a <stil> image of the uploaded subject.”;
+2. **tehnica de linie și umbră** — tip de contur, hașură, cel shading, screentone;
+3. **paletă și lumină** — culori, contrast, direcția luminii;
+4. **anatomie și expresie** — proporții, trăsături, grad de exagerare;
+5. **mediul** — cum se transformă fundalul și obiectele;
+6. **compoziție și ton** — energie, cadru;
+7. **gard de anatomie** — „Keep the subject exactly as photographed … never add,
+   merge or duplicate limbs, fingers or body parts.”;
+8. **gard de text** — „Do not render any text, letters, numbers or watermark.”
+
+Punctele 7 și 8 nu sunt opționale: fără ele modelul inventează membre în plus (un câine
+cu cinci picioare) sau umple imaginea cu litere ilizibile. Testul
+`StyleCatalogTest.everyPromptKeepsTheSubjectAnatomy` verifică regula pentru fiecare
+stil, inclusiv pentru cele sincronizate din documentația Google.
+
+Fotografia încărcată este trimisă modelului ca imagine de referință (`inlineData`), deci
+promptul descrie doar transformarea, nu conținutul pozei. Exemplu (stilul `comic_v4`):
+
+```text
+Create a single comic-book panel of the uploaded subject. Use dynamic ink brushwork,
+heavy blacks, cross-hatching and visible halftone dot shading. Colours are saturated
+primaries with dramatic coloured lighting and strong rim accents. ... Keep the subject
+exactly as photographed: same pose, same silhouette and the same number of heads, ears,
+arms, legs, paws and tails — never add, merge or duplicate limbs, fingers or body parts.
+Do not render speech balloons, lettering, sound effects or any watermark.
+```
+
+### 4.1 Sincronizarea exemplelor Google
+
+`backend/scripts/sync-google-styles.py` citește documentația publică Google AI Studio
+(`https://aistudio.google.com/llms-full.txt`), extrage exemplele din secțiunea
+*Prompting guide and strategies* și le scrie ca stiluri `google_<id>` între marcajele
+`# >>> styles-catalog:google >>>` / `# <<< styles-catalog:google <<<` din
+`application.yml`. Restul catalogului (stilurile scrise de mână) nu este atins.
+
+```bash
+python3 backend/scripts/sync-google-styles.py            # actualizează catalogul
+python3 backend/scripts/sync-google-styles.py --check    # cod 1 dacă ar fi modificări
+python3 backend/scripts/sync-google-styles.py --source ./llms-full.txt
+```
+
+Workflow-ul `.github/workflows/styles-sync.yml` rulează scriptul **săptămânal** (și la
+cerere): dacă apare un exemplu nou, îl adaugă în catalog, face commit și repornește
+build-ul nativ. La următoarea pornire, backend-ul generează automat imaginile de exemplu
+lipsă (`STYLE_PREVIEW_AUTO=true`, vezi
+[§`GET /api/admin/style-previews`](#get-apiadminstyle-previews)), deci stilul nou apare
+în galerie complet, fără intervenția operatorului.
+
+Exemplul „Grounding with Google Search” este exclus intenționat: cere instrumentul de
+căutare în aceeași cerere, pe care endpoint-ul de imagine nu îl trimite.
 
 ## 5. Job-uri
 
@@ -598,6 +618,13 @@ scrie ca `<style-id>.jpg` în folderul servit de frontend.
 - `limit` — numărul maxim de imagini într-o rulare (0 = toate);
 - body opțional: `{ "styles": ["anime_v1"] }`;
 - `409 PREVIEW_REQUIRES_AI_PROVIDER` dacă `AI_PROVIDER=stub`;
+
+La pornire, `StylePreviewRefresher` rulează același pas pentru stilurile fără imagine
+(`STYLE_PREVIEW_AUTO=true`, implicit). Generarea merge pe un thread separat și este
+sărită când providerul este offline, ca un stil nou sincronizat din documentația Google
+să apară în galerie fără nicio acțiune manuală. Pe server,
+`STYLE_PREVIEW_OUTPUT_DIR` trebuie să indice folderul servit de nginx
+(`/root/ToonMint/runtime/web/demo/styles`), nu checkout-ul git.
 - `409 PREVIEW_SOURCE_MISSING` dacă lipsește fotografia sursă.
 
 ### `GET /api/admin/revenuecat-events?page=&size=`

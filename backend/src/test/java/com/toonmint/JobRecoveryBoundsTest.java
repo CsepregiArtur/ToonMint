@@ -37,6 +37,9 @@ class JobRecoveryBoundsTest {
 
     private final JobRepository jobRepository = mock(JobRepository.class);
 
+    // mock() întoarce un tip fără adnotări, care nu satisface parametrul @NonNull
+    // al serviciului; mock-ul nu e niciodată null.
+    @SuppressWarnings("null")
     private JobRecoveryService service() {
         when(jobRepository.findByStatusAndCreatedAtBefore(any(), any())).thenReturn(List.of());
         when(jobRepository.findByStatusAndStartedAtBefore(any(), any())).thenReturn(List.of());
@@ -85,7 +88,7 @@ class JobRecoveryBoundsTest {
     private static AppProperties properties() {
         AppProperties.Jobs jobs = new AppProperties.Jobs(
                 1, 1, 1024, 512, true, Duration.ofMinutes(10),
-                null, null, null, 0, 512, 1024, null);
+                null, null, null, 0, 512, 1024, false, null);
         return new AppProperties(
                 null, null, null, jobs, null, null, null, null, null, null, null, null);
     }

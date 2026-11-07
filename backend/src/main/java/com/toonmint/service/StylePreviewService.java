@@ -2,6 +2,7 @@ package com.toonmint.service;
 
 import com.toonmint.ai.GeneratedImage;
 import com.toonmint.ai.ImageGenerationProvider;
+import com.toonmint.ai.ImageScaler;
 import com.toonmint.config.AppProperties;
 import com.toonmint.web.error.ApiException;
 import org.slf4j.Logger;
@@ -186,35 +187,13 @@ public class StylePreviewService {
             if (decoded == null) {
                 throw new IllegalStateException("providerul a returnat o imagine necitibilă");
             }
-            ImageIO.write(downscale(decoded, maxDimension), "jpg", target.toFile());
+            BufferedImage scaled = ImageScaler.downscale(decoded, maxDimension);
+            if (!ImageIO.write(scaled, "jpg", target.toFile())) {
+                throw new IllegalStateException("nu există encoder JPEG pentru " + target);
+            }
         } catch (IOException ex) {
             throw new IllegalStateException("nu pot scrie fișierul " + target, ex);
         }
-    }
-
-    /**
-     * Micșorează imaginea păstrând proporțiile, dacă depășește limita.
-     */
-    private BufferedImage downscale(BufferedImage image, int maxDimension) {
-        if (maxDimension <= 0) {
-            return image;
-        }
-        int width = image.getWidth();
-        int height = image.getHeight();
-        int longest = Math.max(width, height);
-        if (longest <= maxDimension) {
-            return image;
-        }
-        double scale = (double) maxDimension / longest;
-        int targetWidth = Math.max(1, (int) Math.round(width * scale));
-        int targetHeight = Math.max(1, (int) Math.round(height * scale));
-        BufferedImage scaled = new BufferedImage(targetWidth, targetHeight, BufferedImage.TYPE_INT_RGB);
-        var graphics = scaled.createGraphics();
-        graphics.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION,
-                java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-        graphics.drawImage(image, 0, 0, targetWidth, targetHeight, null);
-        graphics.dispose();
-        return scaled;
     }
 
     /**

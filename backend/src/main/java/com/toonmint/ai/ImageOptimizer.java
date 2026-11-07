@@ -1,6 +1,5 @@
 package com.toonmint.ai;
 
-import net.coobird.thumbnailator.Thumbnails;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -25,14 +24,10 @@ public class ImageOptimizer {
             if (decoded == null) {
                 return image;
             }
-            int width = decoded.getWidth();
-            int height = decoded.getHeight();
-            if (width <= maxDimension && height <= maxDimension) {
+            if (decoded.getWidth() <= maxDimension && decoded.getHeight() <= maxDimension) {
                 return image;
             }
-            BufferedImage scaled = Thumbnails.of(decoded)
-                    .size(maxDimension, maxDimension)
-                    .asBufferedImage();
+            BufferedImage scaled = ImageScaler.downscale(decoded, maxDimension);
             ByteArrayOutputStream output = new ByteArrayOutputStream();
             ImageIO.write(scaled, "png", output);
             return new GeneratedImage(output.toByteArray(), "image/png");

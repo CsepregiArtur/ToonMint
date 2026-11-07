@@ -4,8 +4,9 @@ Aplicație photo-to-cartoon: utilizatorul încarcă o fotografie, alege un stil,
 generează o versiune cartoon/anime.
 
 - **Transformare AI a fotografiilor** în stil cartoon/anime (Gemini 3.1 Flash Image).
-- **Peste 20 de stiluri artistice** distincte (26 în configurația livrată), fiecare cu
-  imagine de exemplu în galeria de pe prima pagină.
+- **Peste 20 de stiluri artistice** distincte (26 scrise de mână, plus cele sincronizate
+  automat din exemplele oficiale Google AI Studio), fiecare cu imagine de exemplu în
+  galeria de pe prima pagină.
 - **Cont cu email confirmat**: cod OTP de 6 cifre la înregistrare și la resetarea parolei.
 
 Imaginile **nu sunt stocate permanent** — sunt ținute doar într-un cache temporar cu TTL,
@@ -161,9 +162,13 @@ curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" \
 ```
 
 Endpointul refuză să ruleze cu providerul `stub` (`409 PREVIEW_REQUIRES_AI_PROVIDER`),
-ca să nu apară imagini care nu provin din model. Cost: o generare per stil
-(~26 imagini), rulat o singură dată, cu o pauză de 2.5s între cereri
-(`STYLE_PREVIEW_DELAY_MS`).
+ca să nu apară imagini care nu provin din model. Cost: o generare per stil, cu o pauză
+de 2.5s între cereri (`STYLE_PREVIEW_DELAY_MS`).
+
+La pornire, backend-ul generează singur imaginile lipsă (`STYLE_PREVIEW_AUTO=true`),
+deci un stil nou adăugat de `backend/scripts/sync-google-styles.py` apare în galerie fără
+intervenție manuală. Scriptul citește documentația Google AI Studio și este rulat
+săptămânal de `.github/workflows/styles-sync.yml`.
 
 > Cheia pe **Free Tier** nu are cotă pentru generarea de imagini: răspunsul este
 > `429` cu „Generate content requests per day limit exceeded on Free Tier”. Este nevoie
@@ -226,6 +231,7 @@ backend/
   src/main/resources/db/migration/V1__init.sql ... V3__email_verification.sql
 frontend/
   public/demo/     before.jpg (fotografie CC0) + styles/*.jpg (exemple generate cu Gemini)
+backend/scripts/    native-smoke.sh + sync-google-styles.py (catalogul de stiluri Google)
   src/components/  BeforeAfterSlider, TrialGenerator, JobUploader, JobList, CreditStore, AdminPanel
   src/stores/      Pinia: auth, trial, jobs, credits, admin
   src/views/       Landing, Login, Studio, Credits, Admin

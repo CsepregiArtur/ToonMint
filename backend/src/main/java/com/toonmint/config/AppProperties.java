@@ -65,6 +65,7 @@ public record AppProperties(
                        long stylePreviewDelayMillis,
                        int stylePreviewMaxDimension,
                        int stylePreviewHeroDimension,
+                       boolean stylePreviewAuto,
                        Map<String, Style> styles) {
 
         /**

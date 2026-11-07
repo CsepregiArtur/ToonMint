@@ -27,7 +27,7 @@ implementată fiecare în cod.
 | 17 | Blocare după trial: abonament sau credite | `402 TRIAL_ALREADY_USED` + catalog RevenueCat | ✅ |
 | 18 | Prima pagină: demonstrație cu slider | `LandingView` + `BeforeAfterSlider` | ✅ |
 | 19 | Login demo pentru dezvoltare | `DemoAuthController` + `DemoDataSeeder` (doar profilul `dev`) | ✅ |
-| 20 | Peste 20 de stiluri artistice distincte | 26 stiluri în `app.jobs.styles`, expuse de `/api/styles` | ✅ |
+| 20 | Peste 20 de stiluri artistice distincte | 26 stiluri scrise de mână + cele sincronizate din exemplele Google, în `app.jobs.styles`, expuse de `/api/styles` | ✅ |
 | 21 | Transformare AI cartoon/anime | `GeminiImageProvider` (fallback `stub` offline) | ✅ |
 
 ## 2. Model de business

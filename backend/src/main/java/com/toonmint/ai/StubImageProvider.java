@@ -5,8 +5,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.imageio.ImageIO;
-import java.awt.Color;
-import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -100,14 +98,21 @@ public class StubImageProvider implements ImageGenerationProvider {
     }
 
     /**
-     * Creează o imagine de rezervă dacă sursa nu poate fi decodată.
+     * Creează o imagine de rezervă dacă sursa nu poate fi decodată. Gradientul este
+     * calculat pixel cu pixel: `createGraphics()` nu funcționează în binarul nativ.
      */
     private BufferedImage placeholder() {
-        BufferedImage image = new BufferedImage(512, 512, BufferedImage.TYPE_INT_RGB);
-        Graphics2D graphics = image.createGraphics();
-        graphics.setPaint(new java.awt.GradientPaint(0, 0, new Color(255, 170, 90), 512, 512, new Color(80, 60, 200)));
-        graphics.fillRect(0, 0, 512, 512);
-        graphics.dispose();
+        int size = 512;
+        BufferedImage image = new BufferedImage(size, size, BufferedImage.TYPE_INT_RGB);
+        for (int y = 0; y < size; y++) {
+            for (int x = 0; x < size; x++) {
+                double ratio = (double) (x + y) / (2.0 * (size - 1));
+                int red = (int) Math.round(255 + (80 - 255) * ratio);
+                int green = (int) Math.round(170 + (60 - 170) * ratio);
+                int blue = (int) Math.round(90 + (200 - 90) * ratio);
+                image.setRGB(x, y, (red << 16) | (green << 8) | blue);
+            }
+        }
         return image;
     }
 }

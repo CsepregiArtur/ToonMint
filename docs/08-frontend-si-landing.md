@@ -23,7 +23,7 @@ Garda din `src/router.js` redirecționează vizitatorii la `/login` cu `?redirec
 |---|---|
 | `LandingView.vue` | pagina de start: hero, slider demo, pași, ofertă |
 | `BeforeAfterSlider.vue` | slider comparativ reutilizabil (pointer + tastatură) |
-| `StylePicker.vue` | chips-uri cu miniatură pentru cele 26 de stiluri |
+| `StylePicker.vue` | chips-uri cu miniatură pentru fiecare stil din `GET /api/styles` |
 | `TrialGenerator.vue` | fluxul gratuit: email, fotografie, stil, rezultat + upsell |
 | `JobUploader.vue` | upload pentru utilizatori autentificați |
 | `JobList.vue` | job-urile utilizatorului, filtrare după status, descărcare, retry, ștergere |
@@ -57,9 +57,10 @@ rezultatul primit de la server.
 
 `StylePicker` afișează toate stilurile primite de la `GET /api/styles` ca o grilă de
 butoane (role `radiogroup`), fiecare cu o miniatură de 24px și eticheta — în locul unui
-dropdown cu 26 de intrări. Este folosit în `TrialGenerator` și `JobUploader`.
+dropdown. Este folosit în `TrialGenerator` și `JobUploader`, iar numărul de stiluri
+vine din răspuns (26 scrise de mână + cele sincronizate din exemplele Google).
 
-Pe pagina de start, secțiunea „Peste 26 de stiluri artistice” afișează **galeria
+Pe pagina de start, secțiunea „Peste 20 de stiluri artistice” afișează **galeria
 completă**: câte un card cu imaginea de exemplu a rezultatului pentru fiecare stil.
 Click pe un card selectează stilul în formularul de generare și derulează la el.
 
@@ -76,7 +77,15 @@ Fișierele scrise de server sunt redimensionate pentru web: cardurile din galeri
 actualizată automat din exemplul stilului `anime_v1`.
 
 Adăugarea unui stil în `application.yml` apare automat în UI după restart — nu e nevoie
-de modificări în frontend.
+de modificări în frontend. Stilurile `google_*` sunt adăugate de
+`backend/scripts/sync-google-styles.py` (rulat săptămânal de
+`.github/workflows/styles-sync.yml`), iar imaginea lor lipsă este generată automat la
+pornire (`STYLE_PREVIEW_AUTO=true`).
+
+Deploy-ul păstrează previzualizările generate pe server: `runtime/deploy.sh` exclude
+`demo/styles/*` și `demo/after.jpg` din `rsync --delete` și copiază din build doar
+fișierele care lipsesc. Fără asta, un redeploy de frontend ar șterge exact stilurile noi
+și galeria ar rămâne cu carduri goale.
 
 ## 4. Fluxul gratuit în UI
 

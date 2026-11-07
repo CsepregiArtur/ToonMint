@@ -1,0 +1,58 @@
+name: styles-sync
+
+# Ține catalogul de stiluri sincronizat cu exemplele oficiale de prompturi
+# publicate de Google AI Studio. Când Google adaugă un exemplu nou, workflow-ul
+# adaugă stilul în `app.jobs.styles` (blocul generat din application.yml) și
+# repornește build-ul nativ; previzualizarea stilului nou este generată automat
+# la pornirea backend-ului (STYLE_PREVIEW_AUTO).
+on:
+  schedule:
+    # Luni, 05:00 UTC.
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: styles-sync
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sync the Google AI Studio prompt examples
+        id: sync
+        run: |
+          set -euo pipefail
+          python3 backend/scripts/sync-google-styles.py
+          if git diff --quiet -- backend/src/main/resources/application.yml; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git --no-pager diff --stat -- backend/src/main/resources/application.yml
+          fi
+
+      - name: Commit the updated catalog
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          AUTHOR: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          git config user.name "$AUTHOR"
+          git config user.email "$AUTHOR@users.noreply.github.com"
+          git add backend/src/main/resources/application.yml
+          git commit -m "chore(styles): sincronizează exemplele Google AI Studio"
+          git push
+
+      # Un push făcut cu GITHUB_TOKEN nu declanșează alte workflow-uri, deci
+      # pornim explicit build-ul nativ care produce release-ul deployat.
+      - name: Rebuild the native binary
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run native.yml --ref main --repo "${{ github.repository }}"

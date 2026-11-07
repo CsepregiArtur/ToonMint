@@ -61,9 +61,20 @@ publish_frontend() {
         return 1
     fi
     mkdir -p "$web"
-    if ! rsync -a --delete "$dir/dist/" "$web/"; then
+    # `demo/styles/` și `demo/after.jpg` pot conține imagini generate pe server
+    # (StylePreviewService): nu le ștergem la deploy și nu le suprascriem cu
+    # versiunile din repo, altfel galeria pierde previzualizările noi.
+    if ! rsync -a --delete --exclude='demo/styles/*' --exclude='demo/after.jpg' "$dir/dist/" "$web/"; then
         echo "[deploy] EROARE: copierea build-ului în $web a eșuat" >&2
         return 1
+    fi
+    # Un server nou primește din repo imaginile care lipsesc; cele existente rămân.
+    if [[ -d "$dir/dist/demo/styles" ]]; then
+        mkdir -p "$web/demo/styles"
+        rsync -a --ignore-existing "$dir/dist/demo/styles/" "$web/demo/styles/" || true
+    fi
+    if [[ -f "$dir/dist/demo/after.jpg" && ! -f "$web/demo/after.jpg" ]]; then
+        cp -f "$dir/dist/demo/after.jpg" "$web/demo/after.jpg" || true
     fi
     # nginx citește ca utilizatorul serviciului, nu ca root.
     chown -R toonmint:toonmint "$web" 2>/dev/null || true

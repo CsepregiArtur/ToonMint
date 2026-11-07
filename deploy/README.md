@@ -129,15 +129,43 @@ proces, health):
 Iese 0 doar dacă nu există niciun FAIL. `WARN` semnalează stări neideale, dar
 funcționale (ex. checkout-ul e un commit în urmă, următorul tick îl aduce).
 
+### 1.4 Generarea de imagini pe server
+
+Fără `AI_PROVIDER=gemini` (sau `auto` cu `GEMINI_API_KEY` completat) aplicația cade pe
+providerul offline `stub`: imaginile ies dintr-un filtru local de posterizare, identic
+pentru toate stilurile. Este modul corect pentru un server fără cheie, dar arată ca o
+eroare de generare. Verificare:
+
+```bash
+grep -E '^(AI_PROVIDER|GEMINI_IMAGE_MODEL)=' /etc/toonmint/toonmint.env
+journalctl -u toonmint-api -n 50 --no-pager | grep -i 'image provider'
+```
+
+Previzualizările de stil se scriu în folderul servit de nginx, nu în checkout-ul git:
+
+```bash
+STYLE_PREVIEW_BASE_URL=/demo/styles
+STYLE_PREVIEW_OUTPUT_DIR=/root/ToonMint/runtime/web/demo/styles
+STYLE_PREVIEW_SOURCE=/root/ToonMint/runtime/web/demo/before.jpg
+STYLE_PREVIEW_AUTO=true
+```
+
+`STYLE_PREVIEW_AUTO=true` generează la pornire imaginile lipsă pentru stilurile noi
+adăugate de `styles-sync`; `runtime/deploy.sh` nu le mai șterge la redeploy (exclude
+`demo/styles/*` și `demo/after.jpg` din `rsync --delete`).
+
 ## 2. Frontend
 
 ```bash
 cd frontend && npm run build
-rsync -az --delete dist/ 192.168.1.99:/root/ToonMint/runtime/web/
+rsync -az --delete --exclude='demo/styles/*' --exclude='demo/after.jpg' \
+  dist/ 192.168.1.99:/root/ToonMint/runtime/web/
 ```
 
 `index.html` nu se cachează (`no-cache, must-revalidate`), iar `/assets/*` are hash →
-`immutable, 1 an`. Deci un deploy nou se vede imediat, fără hard-reload.
+`immutable, 1 an`. Deci un deploy nou se vede imediat, fără hard-reload. Excluderile
+păstrează previzualizările generate pe server (vezi §1.4) — fără ele, fiecare deploy de
+frontend șterge exact stilurile noi.
 
 ## 3. nginx — header-e de securitate
 
