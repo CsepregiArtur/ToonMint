@@ -622,13 +622,11 @@ valorile de la build, nu de cele de la rulare. Efecte măsurate în producție:
 evaluată la rulare. **Aici e diferența dintre local și producție — codul e corect, binarul
 livrat nu respectă profilul.**
 
-> **Rezolvat în cod** (commit `fix(native): decide demo login, temp store si rate limiter la
-> runtime`): cele patru bean-uri nu mai folosesc `@ConditionalOnProperty`. `DemoAuthController`
-> și `DemoDataSeeder` verifică `properties.demo().enabled()` la runtime, iar
-> `TempImageStoreConfig` și `RateLimiterConfig` aleg implementarea la pornire. Log-urile de
-> start afișează `Rate limiter: redis|memory` și `Temp image store: redis|memory`, deci se
-> vede imediat ce a ales binarul. Tabelul de mai sus rămâne ca descriere a stării
-> **dinainte** de fix.
+> **Rezolvat în cod:** aceste componente aleg sau verifică setările la pornire, nu la build.
+> `DemoAuthController` și `DemoDataSeeder` resping/curăță demo-ul în profilul `prod`, iar
+> `TempImageStoreConfig` și `RateLimiterConfig` aleg backend-ul la runtime. Log-urile afișează
+> `Rate limiter: redis|memory` și `Temp image store: redis|memory`. Tabelul de mai sus descrie
+> starea **dinainte** de fix.
 
 ### 12.4 Fix recomandat (ordinea impactului)
 
@@ -636,14 +634,19 @@ livrat nu respectă profilul.**
    `systemctl restart toonmint-api`. Verificare: log „Using Gemini image provider with model
    gemini-3.1-flash-image”, job > 2 s, output 1024 px.
 2. ~~**Demo închis la runtime**~~ — ✅ făcut: `DemoAuthController` răspunde `404 DEMO_DISABLED`,
-   iar `DemoDataSeeder` nu mai creează conturi când `app.demo.enabled=false`. Conturile create
-   de versiunile anterioare rămân în baza de date și trebuie șterse/neutralizate manual
-   (au parole fixe, cunoscute, deci intră și prin `/api/auth/login`).
+   iar `DemoDataSeeder` nu mai creează conturi când `app.demo.enabled=false`. În plus, la
+   fiecare pornire seeder-ul **șterge** conturile demo rămase din versiunile anterioare
+   (`demo@toonmint.local`, `operator@toonmint.local` și adresele din `app.demo.*`), folosind
+   exact anonimizarea GDPR din `AccountService`: sesiunile, codurile de verificare și joburile
+   dispar, emailul devine `deleted-<public_id>@deleted.invalid`, iar rândul rămâne pentru
+   tranzacțiile fiscale. Contul din `app.admin.email` este păstrat chiar dacă are o adresă
+   de demo, ca să nu se blocheze consola de operator.
 3. ~~**Redis selectat la runtime**~~ — ✅ făcut: `TempImageStoreConfig` și `RateLimiterConfig`
    aleg la pornire, pe modelul din `AiProviderConfig`.
-4. **Alternativ** — build nativ cu `SPRING_PROFILES_ACTIVE=prod` în CI (cere valori dummy pentru
-   `${JWT_SECRET}` etc.). Rămâne util ca plasă de siguranță, dar nu mai e necesar pentru
-   demo/Redis.
+4. **Profiluri la build și runtime** — CI compilează nativ cu `SPRING_PROFILES_ACTIVE=dev` ca
+   smoke testul offline să poată folosi contul demo. `runtime/run.sh` trece explicit profilul
+   `prod` când pornește binarul pe server; configurația de producție cere credențialele din
+   environment-ul serviciului și nu citește `.env` din checkout.
 
 ### 12.5 Notă operațională: testarea producției din CLI
 

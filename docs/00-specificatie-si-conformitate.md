@@ -26,7 +26,7 @@ implementată fiecare în cod.
 | 16 | O generare gratuită fără cont (doar email) | `GuestTrialService` + `guest_trials` + `/api/public/**` | ✅ |
 | 17 | Blocare după trial: abonament sau credite | `402 TRIAL_ALREADY_USED` + catalog RevenueCat | ✅ |
 | 18 | Prima pagină: demonstrație cu slider | `LandingView` + `BeforeAfterSlider` | ✅ |
-| 19 | Login demo pentru dezvoltare | `DemoAuthController` + `DemoDataSeeder` (doar profilul `dev`) | ✅ |
+| 19 | Login demo pentru dezvoltare | `DemoAuthController` + `DemoDataSeeder` (doar profilul `dev`; conturile rămase sunt șterse când demo-ul e oprit) | ✅ |
 | 20 | Peste 20 de stiluri artistice distincte | 26 stiluri scrise de mână + cele sincronizate din exemplele Google, în `app.jobs.styles`, expuse de `/api/styles` | ✅ |
 | 21 | Transformare AI cartoon/anime | `GeminiImageProvider` (fallback `stub` offline) | ✅ |
 
